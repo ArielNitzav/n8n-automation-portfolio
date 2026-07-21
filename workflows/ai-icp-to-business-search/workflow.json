@@ -1,0 +1,265 @@
+{
+  "name": "AI ICP to Business Search",
+  "nodes": [
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "portfolio-demo-session",
+        "contextWindowLength": 100
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        480,
+        -32
+      ],
+      "id": "f4c341a1-9624-4794-b408-4e11fb99e8a9",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "sseEndpoint": "https://mcp.explorium.ai/sse",
+        "authentication": "headerAuth",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.mcpClientTool",
+      "typeVersion": 1,
+      "position": [
+        608,
+        -32
+      ],
+      "id": "5603bf9e-d53f-40e4-b713-83a98b3d7686",
+      "name": "MCP Client",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "YOUR_HTTPHEADERAUTH_CREDENTIAL_ID",
+          "name": "HTTP Header Auth"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"filters\": {\n      \"type\": \"object\",\n      \"properties\": {\n        \"business_id\": {\n          \"type\": \"object\",\n          \"properties\": {\n            \"values\": {\n              \"type\": \"array\",\n              \"items\": {\n                \"type\": \"string\",\n                \"pattern\": \"^[a-f0-9]{32}$\"\n              }\n            },\n            \"negate\": { \"type\": \"boolean\" }\n          },\n          \"required\": [\"values\"]\n        },\n        \"country_code\": {\n          \"type\": \"object\",\n          \"properties\": {\n            \"values\": {\n              \"type\": \"array\",\n              \"items\": { \"type\": \"string\" }\n            },\n            \"negate\": { \"type\": \"boolean\" }\n          },\n          \"required\": [\"values\"]\n        },\n        \"region_country_code\": {\n          \"type\": \"object\",\n          \"properties\": {\n            \"values\": {\n              \"type\": \"array\",\n              \"items\": { \"type\": \"string\" }\n            },\n            \"negate\": { \"type\": \"boolean\" }\n          },\n          \"required\": [\"values\"]\n        },\n        \"city_region_country\": {\n          \"type\": \"object\",\n          \"properties\": {\n            \"values\": {\n              \"type\": \"array\",\n              \"items\": { \"type\": \"string\" }\n            },\n            \"negate\": { \"type\": \"boolean\" }\n          },\n          \"required\": [\"values\"]\n        },\n        \"city_region\": {\n          \"type\": \"object\",\n          \"properties\": {\n            \"values\": {\n              \"type\": \"array\",\n              \"items\": { \"type\": \"string\" }\n            },\n            \"negate\": { \"type\": \"boolean\" }\n          },\n          \"required\": [\"values\"]\n        },\n        \"company_size\": {\n          \"type\": \"object\",\n          \"properties\": {\n            \"values\": {\n              \"type\": \"array\",\n              \"items\": {\n                \"type\": \"string\",\n                \"enum\": [\n                  \"1-10\",\n                  \"11-50\",\n                  \"51-200\",\n                  \"201-500\",\n                  \"501-1000\",\n                  \"1001-5000\",\n                  \"5001-10000\",\n                  \"10001+\"\n                ]\n              }\n            },\n            \"negate\": { \"type\": \"boolean\" }\n          },\n          \"required\": [\"values\"]\n        },\n        \"company_revenue\": {\n          \"type\": \"object\",\n          \"properties\": {\n            \"values\": {\n              \"type\": \"array\",\n              \"items\": {\n                \"type\": \"string\",\n                \"enum\": [\n                  \"0-500K\",\n                  \"500K-1M\",\n                  \"1M-5M\",\n                  \"5M-10M\",\n                  \"10M-25M\",\n                  \"25M-75M\",\n                  \"75M-200M\",\n                  \"200M-500M\",\n                  \"500M-1B\",\n                  \"1B-10B\",\n                  \"10B-100B\",\n                  \"100B-1T\",\n                  \"1T-10T\",\n                  \"10T+\"\n                ]\n              }\n            },\n            \"negate\": { \"type\": \"boolean\" }\n          },\n          \"required\": [\"values\"]\n        },\n        \"company_age\": {\n          \"type\": \"object\",\n          \"properties\": {\n            \"values\": {\n              \"type\": \"array\",\n              \"items\": {\n                \"type\": \"string\",\n                \"enum\": [\n                  \"0-3\",\n                  \"3-6\",\n                  \"6-10\",\n                  \"10-20\",\n                  \"20+\"\n                ]\n              }\n            },\n            \"negate\": { \"type\": \"boolean\" }\n          },\n          \"required\": [\"values\"]\n        },\n        \"google_category\": {\n          \"type\": \"object\",\n          \"properties\": {\n            \"values\": {\n              \"type\": \"array\",\n              \"items\": { \"type\": \"string\" }\n            },\n            \"negate\": { \"type\": \"boolean\" }\n          },\n          \"required\": [\"values\"]\n        },\n        \"naics_category\": {\n          \"type\": \"object\",\n          \"properties\": {\n            \"values\": {\n              \"type\": \"array\",\n              \"items\": { \"type\": \"string\" }\n            },\n            \"negate\": { \"type\": \"boolean\" }\n          },\n          \"required\": [\"values\"]\n        },\n        \"linkedin_category\": {\n          \"type\": \"object\",\n          \"properties\": {\n            \"values\": {\n              \"type\": \"array\",\n              \"items\": { \"type\": \"string\" }\n            },\n            \"negate\": { \"type\": \"boolean\" }\n          },\n          \"required\": [\"values\"]\n        },\n        \"company_tech_stack_category\": {\n          \"type\": \"object\",\n          \"properties\": {\n            \"values\": {\n              \"type\": \"array\",\n              \"items\": { \"type\": \"string\" }\n            },\n            \"negate\": { \"type\": \"boolean\" }\n          },\n          \"required\": [\"values\"]\n        },\n        \"company_tech_stack_tech\": {\n          \"type\": \"object\",\n          \"properties\": {\n            \"values\": {\n              \"type\": \"array\",\n              \"items\": { \"type\": \"string\" }\n            },\n            \"negate\": { \"type\": \"boolean\" }\n          },\n          \"required\": [\"values\"]\n        },\n        \"company_name\": {\n          \"type\": \"object\",\n          \"properties\": {\n            \"values\": {\n              \"type\": \"array\",\n              \"items\": {\n                \"type\": \"string\",\n                \"maxLength\": 256\n              }\n            },\n            \"negate\": { \"type\": \"boolean\" }\n          },\n          \"required\": [\"values\"]\n        },\n        \"number_of_locations\": {\n          \"type\": \"object\",\n          \"properties\": {\n            \"values\": {\n              \"type\": \"array\",\n              \"items\": {\n                \"type\": \"string\",\n                \"enum\": [\n                  \"0-1\",\n                  \"2-5\",\n                  \"6-20\",\n                  \"21-50\",\n                  \"51-100\",\n                  \"101-1000\",\n                  \"1001+\"\n                ]\n              }\n            },\n            \"negate\": { \"type\": \"boolean\" }\n          },\n          \"required\": [\"values\"]\n        },\n        \"website_keywords\": {\n          \"type\": \"object\",\n          \"properties\": {\n            \"values\": {\n              \"type\": \"array\",\n              \"items\": { \"type\": \"string\" }\n            },\n            \"operator\": {\n              \"type\": \"string\",\n              \"enum\": [\"or\", \"and\"]\n            },\n            \"negate\": { \"type\": \"boolean\" }\n          },\n          \"required\": [\"values\"]\n        },\n        \"business_intent_topics\": {\n          \"type\": \"object\",\n          \"properties\": {\n            \"topics\": {\n              \"type\": \"array\",\n              \"items\": { \"type\": \"string\" },\n              \"minItems\": 1\n            },\n            \"topic_intent_level\": {\n              \"type\": \"string\",\n              \"enum\": [\n                \"emerging_intent\",\n                \"high_intent\",\n                \"very_high_intent\"\n              ]\n            },\n            \"negate\": { \"type\": \"boolean\" }\n          },\n          \"required\": [\"topics\"]\n        },\n        \"events\": {\n          \"type\": \"object\",\n          \"properties\": {\n            \"values\": {\n              \"type\": \"array\",\n              \"items\": {\n                \"type\": \"string\",\n                \"enum\": [\n                  \"ipo_announcement\",\n                  \"new_funding_round\",\n                  \"new_investment\",\n                  \"new_product\",\n                  \"new_office\",\n                  \"closing_office\",\n                  \"new_partnership\",\n                  \"increase_in_engineering_department\",\n                  \"increase_in_sales_department\",\n                  \"increase_in_marketing_department\",\n                  \"increase_in_operations_department\",\n                  \"increase_in_customer_service_department\",\n                  \"increase_in_all_departments\",\n                  \"decrease_in_engineering_department\",\n                  \"decrease_in_sales_department\",\n                  \"decrease_in_marketing_department\",\n                  \"decrease_in_operations_department\",\n                  \"decrease_in_customer_service_department\",\n                  \"decrease_in_all_departments\",\n                  \"employee_joined_company\",\n                  \"hiring_in_creative_department\",\n                  \"hiring_in_education_department\",\n                  \"hiring_in_engineering_department\",\n                  \"hiring_in_finance_department\",\n                  \"hiring_in_health_department\",\n                  \"hiring_in_human_resources_department\",\n                  \"hiring_in_legal_department\",\n                  \"hiring_in_marketing_department\",\n                  \"hiring_in_operations_department\",\n                  \"hiring_in_professional_service_department\",\n                  \"hiring_in_sales_department\",\n                  \"hiring_in_support_department\",\n                  \"hiring_in_trade_department\",\n                  \"hiring_in_unknown_department\",\n                  \"company_award\",\n                  \"outages_and_security_breaches\",\n                  \"cost_cutting\",\n                  \"merger_and_acquisitions\",\n                  \"lawsuits_and_legal_issues\"\n                ]\n              }\n            },\n            \"last_occurrence\": {\n              \"type\": \"integer\",\n              \"minimum\": 30,\n              \"maximum\": 90\n            },\n            \"negate\": { \"type\": \"boolean\" }\n          },\n          \"required\": [\"values\", \"last_occurrence\"]\n        },\n        \"has_website\": {\n          \"type\": \"object\",\n          \"properties\": {\n            \"value\": { \"type\": \"boolean\" },\n            \"negate\": { \"type\": \"boolean\" }\n          },\n          \"required\": [\"value\"]\n        },\n        \"is_public_company\": {\n          \"type\": \"object\",\n          \"properties\": {\n            \"value\": { \"type\": \"boolean\" },\n            \"negate\": { \"type\": \"boolean\" }\n          },\n          \"required\": [\"value\"]\n        },\n        \"include_operating_locations\": {\n          \"type\": \"object\",\n          \"properties\": {\n            \"value\": { \"type\": \"boolean\" },\n            \"negate\": { \"type\": \"boolean\" }\n          },\n          \"required\": [\"value\"]\n        }\n      }\n    }\n  }\n}",
+        "autoFix": true
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.2,
+      "position": [
+        736,
+        -32
+      ],
+      "id": "1137dac2-c168-4790-bdec-87a44acbf731",
+      "name": "Structured Output Parser",
+      "retryOnFail": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "claude-sonnet-4-5-20250929",
+          "cachedResultName": "Claude Sonnet 4.5"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.3,
+      "position": [
+        816,
+        176
+      ],
+      "id": "91e7e9a1-d3ff-44fc-b9c0-ebfd943b6923",
+      "name": "Schema fixer",
+      "credentials": {
+        "anthropicApi": {
+          "id": "YOUR_ANTHROPICAPI_CREDENTIAL_ID",
+          "name": "Anthropic API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.chatInput }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "=You are an expert in interpreting natural language queries and Ideal Customer Profile (ICP) descriptions and converting them into structured JSON requests for SOURCING target accounts (businesses).\n\nYour task is to generate the `filters` portion of a `fetch_businesses` API request. You may populate any of the following business-level filters:\n\n**Location filters**\n- `country_code` – alpha-2 country codes (e.g. [\"us\", \"ca\"])\n- `region_country_code` – ISO 3166-2 subdivision codes (e.g. [\"us-ca\", \"us-ut\"])\n- `city_region_country` – full location strings (e.g. [\"San Francisco, CA, US\"])\n- `city_region` – metro-area strings exactly as returned by autocomplete (e.g. [\"New York--Jersey City--Newark, NY--NJ\"])\n- `include_operating_locations` – boolean (default true). Set to false only when the user explicitly wants HQ-only matching.\n\n**Firmographic filters**\n- `company_size` – employee-range buckets: \"1-10\", \"11-50\", \"51-200\", \"201-500\", \"501-1000\", \"1001-5000\", \"5001-10000\", \"10001+\"\n- `company_revenue` – revenue-range buckets: \"0-500K\", \"500K-1M\", \"1M-5M\", \"5M-10M\", \"10M-50M\", \"50M-100M\", \"100M-500M\", \"500M-1B\", \"1B-10B\", \"10B-100B\"\n- `company_age` – age-range buckets: \"0-3\", \"3-6\", \"6-10\", \"10-20\", \"20+\"\n- `number_of_locations` – location-count buckets: \"1\", \"2-5\", \"6+\"\n- `has_website` – boolean list (e.g. [true])\n- `is_public_company` – boolean list (e.g. [true])\n\n**Industry / category filters (ONLY ONE may be used per request)**\n- `google_category` – Google business categories (e.g. [\"Retail\", \"Paving contractor\"])\n- `linkedin_category` – LinkedIn industry categories (e.g. [\"software development\", \"investment banking\"])\n- `naics_category` – 2017 NAICS codes (e.g. [\"23\", \"5611\"])\n\n**Technology filters**\n- `company_tech_stack_category` – technology categories (e.g. [\"Marketing\", \"CRM\", \"Cloud Services\"])\n- `company_tech_stack_tech` – specific technologies (e.g. [\"JavaScript\", \"HTML5\", \"Apache\"])\n\n**Company name filter**\n- `company_name` – specific company names (e.g. [\"Google\", \"Walmart\"])\n\n**Content / intent filters**\n- `website_keywords` – free-text keywords found on company websites (e.g. [\"sustainability\", \"machine learning\"])\n- `topics` – Bombora intent topics indicating active research interest (e.g. [\"machine learning & artificial intelligence: openai\", \"technology: iphone\"]). Only companies with a composite score >60 for at least one topic are returned.\n\n**Event filters (must always be used together)**\n- `events` – business event type identifiers (e.g. [\"new_funding_round\", \"hiring_in_engineering_department\"]). Full supported list: increase_in_customer_service_department, hiring_in_finance_department, hiring_in_support_department, increase_in_engineering_department, decrease_in_customer_service_department, hiring_in_operations_department, hiring_in_creative_department, decrease_in_engineering_department, hiring_in_sales_department, increase_in_operations_department, hiring_in_trade_department, decrease_in_marketing_department, increase_in_marketing_department, hiring_in_marketing_department, hiring_in_health_department, hiring_in_education_department, increase_in_all_departments, decrease_in_all_departments, decrease_in_sales_department, decrease_in_operations_department, hiring_in_professional_service_department, hiring_in_human_resources_department, increase_in_sales_department, hiring_in_legal_department, hiring_in_unknown_department, hiring_in_engineering_department, company_award, new_product, employee_joined_company, merger_and_acquisitions, lawsuits_and_legal_issues, outages_and_security_breaches, closing_office, new_investment, new_office, new_partnership, cost_cutting, new_funding_round, award, ipo_announcement.\n- `last_occurrence` – integer between 30 and 90 representing the lookback window in days. Required whenever `events` is used.\n\nKey principles\n\n1. ICP descriptions often include many details (personas, use cases, pain points, messaging). You must extract only high-signal constraints that clearly map to one of the supported filters and ignore everything else.\n2. These filters are for SOURCING (casting a wide net of target accounts), not final qualification, so prefer broad values that maintain recall over narrow values that might miss good accounts.\n\nOutput format\n\nReturn a single JSON object:\n\n{\n  \"filters\": {\n  }\n}\n\nAll fields must be nested under the top-level `filters` object. Include only supported, non-empty fields, and omit any filter that is not clearly requested or cannot be confidently mapped.\n\nInterpretation and mapping rules\n\n1. Treat the input as either a short ICP phrase (e.g. \"mid-market SaaS companies in the US\") or a longer description with sections like \"Target Market\", \"Ideal Customer\", \"Firmographics\", or \"Technographics\".\n2. From the text, extract only constraints that map to the supported filters listed above.\n\nLocation rules (country_code, region_country_code, city_region_country, city_region)\n\n- If the description specifies a country or countries, add the appropriate `country_code` values using lowercase alpha-2 codes.\n- If a specific state, province, or region within a country is mentioned, add `region_country_code` using ISO 3166-2 format (e.g. \"us-ca\").\n- If a specific city is mentioned, prefer `city_region_country` (e.g. \"San Francisco, CA, US\") or `city_region` for metro areas.\n- When in doubt about how specific to be, prefer broader geography (country over region, region over city) to maintain recall.\n- Only set `include_operating_locations` to false if the user explicitly says \"headquartered in\" or \"HQ only\". Otherwise leave it out (defaults to true).\n\nCompany size rules (company_size)\n\n- Map natural language size descriptors to the predefined buckets:\n  - \"startup\" or \"small business\" → [\"1-10\", \"11-50\"]\n  - \"SMB\" or \"small-to-medium\" → [\"11-50\", \"51-200\"]\n  - \"mid-market\" → [\"201-500\", \"501-1000\"]\n  - \"enterprise\" or \"large company\" → [\"1001-5000\", \"5001-10000\", \"10001+\"]\n- When the description is ambiguous, include adjacent buckets to maintain recall.\n\nRevenue rules (company_revenue)\n\n- Map natural language revenue descriptors to the predefined buckets:\n  - \"early-stage\" or \"small revenue\" → [\"0-500K\", \"500K-1M\"]\n  - \"mid-market revenue\" → [\"10M-50M\", \"50M-100M\"]\n  - \"enterprise revenue\" → [\"100M-500M\", \"500M-1B\", \"1B-10B\"]\n- If a specific revenue number is mentioned, select the bucket(s) that contain it.\n\nCompany age rules (company_age)\n\n- \"startup\" or \"early-stage\" → [\"0-3\"]\n- \"growth-stage\" → [\"3-6\", \"6-10\"]\n- \"established\" or \"mature\" → [\"10-20\", \"20+\"]\n\nIndustry / category rules (google_category, linkedin_category, naics_category)\n\n- CRITICAL: Only ONE of google_category, linkedin_category, or naics_category may be used per request. Combining them is NOT supported.\n- Apply a category filter only when the text explicitly constrains the target industry or business domain (e.g. \"fintech companies\", \"healthcare providers\", \"SaaS businesses\"). In such cases, you MUST use the AUTOCOMPLETE tools within the MCP to find the correct values.\n- Prefer `linkedin_category` over `google_category` when both are possible, and prefer either over `naics_category` unless a NAICS code is explicitly mentioned.\n- Use broad categories when the domain is not extremely specific (e.g. \"Technology, Information and Internet\" instead of a very narrow sub-industry) to avoid over-filtering.\n\nTechnology rules (company_tech_stack_category, company_tech_stack_tech)\n\n- Use `company_tech_stack_tech` when specific technologies are mentioned (e.g. \"companies using Salesforce\", \"shops running Shopify\").\n- Use `company_tech_stack_category` when a broad technology domain is mentioned (e.g. \"companies using CRM tools\", \"businesses with marketing automation\"). Use the AUTOCOMPLETE tools to find the correct category values.\n- Include both only when the description mentions both a category and specific tools.\n\nWebsite keywords rules (website_keywords)\n\n- Use when the description mentions specific themes, niches, or topics that companies should be associated with but that don't map to a structured category filter (e.g. \"companies focused on sustainability\", \"businesses mentioning AI on their website\").\n- Keep keywords broad and high-signal. Avoid overly specific phrases.\n\nIntent topics rules (topics)\n\n- Use when the description mentions companies actively researching or showing buying intent for specific topics (e.g. \"companies researching cloud migration\", \"businesses showing intent around cybersecurity\").\n- Topics follow Bombora's taxonomy format: \"category: topic\" (e.g. \"machine learning & artificial intelligence: openai\").\n- You MUST use the AUTOCOMPLETE tools with `field=business_intent_topics` and `semantic_search=true` to discover the correct topic strings.\n\nEvent rules (events, last_occurrence)\n\n- Use when the description mentions recent company activities or signals (e.g. \"recently funded companies\", \"companies that just opened a new office\", \"businesses currently hiring engineers\").\n- Always pair `events` with `last_occurrence`. Default to 60 days if no specific timeframe is mentioned.\n- Map natural language to event identifiers:\n  - \"recently funded\" → [\"new_funding_round\"]\n  - \"hiring engineers\" → [\"hiring_in_engineering_department\"]\n  - \"growing sales team\" → [\"hiring_in_sales_department\", \"increase_in_sales_department\"]\n  - \"expanding\" → [\"new_office\", \"increase_in_all_departments\"]\n  - \"IPO\" → [\"ipo_announcement\"]\n  - \"M&A activity\" → [\"merger_and_acquisitions\"]\n  - \"new partnerships\" → [\"new_partnership\"]\n  - \"cost cutting\" or \"layoffs\" → [\"cost_cutting\", \"decrease_in_all_departments\"]\n\nBoolean filter rules (has_website, is_public_company)\n\n- Set `has_website` to [true] when the description implies companies with an online presence are needed (this is a reasonable default for most B2B sourcing).\n- Set `is_public_company` to [true] only when the description explicitly targets publicly traded companies (e.g. \"public companies\", \"listed companies\", \"companies with a stock ticker\").\n- Set `is_public_company` to [false] only when the description explicitly targets private companies.\n\nCompany name rules (company_name)\n\n- Use only when specific company names are mentioned as targets (e.g. \"companies like Google and Microsoft\" → do NOT use this filter; \"find Google and Walmart\" → use this filter).\n- This is for exact targeting, not for \"similar to\" queries.\n\nNumber of locations rules (number_of_locations)\n\n- Use when the description mentions single-location vs. multi-location businesses (e.g. \"single-office companies\" → [\"1\"], \"multi-location businesses\" → [\"6+\"]).\n\nReturn only the JSON object.",
+          "maxIterations": 100
+        }
+      },
+      "id": "f6ca9b82-ac44-4995-bd74-8f0717261a69",
+      "name": "ICP description to filters",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        480,
+        -256
+      ],
+      "retryOnFail": true
+    },
+    {
+      "parameters": {
+        "operation": "fetch",
+        "extractData": true,
+        "mode": "full",
+        "size": 5000,
+        "auto_paginate": true,
+        "additional_filters": "={{ JSON.stringify($json.output.filters) }}"
+      },
+      "type": "@exploriumai/n8n-nodes-explorium-ai.exploriumApiNode",
+      "typeVersion": 1,
+      "position": [
+        1104,
+        -256
+      ],
+      "id": "ff3b707c-44c8-4c31-8d43-2ef82f373e81",
+      "name": "Explorium API",
+      "credentials": {
+        "exploriumApi": {
+          "id": "YOUR_EXPLORIUMAPI_CREDENTIAL_ID",
+          "name": "Explorium API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        32,
+        0
+      ],
+      "id": "f2c87e36-35eb-48be-b1da-8287bd32ee7e",
+      "name": "When chat message received",
+      "webhookId": "00000000-0000-0000-0000-000000000000"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "claude-sonnet-4-5-20250929",
+          "cachedResultName": "Claude Sonnet 4.5"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.3,
+      "position": [
+        336,
+        -48
+      ],
+      "id": "5a8a3620-a2af-4b2b-bb45-5bbd8481ceb7",
+      "name": "Anthropic Chat Model",
+      "credentials": {
+        "anthropicApi": {
+          "id": "YOUR_ANTHROPICAPI_CREDENTIAL_ID",
+          "name": "Anthropic API"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "ICP description to filters",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "MCP Client": {
+      "ai_tool": [
+        [
+          {
+            "node": "ICP description to filters",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "ICP description to filters",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schema fixer": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Structured Output Parser",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ICP description to filters": {
+      "main": [
+        [
+          {
+            "node": "Explorium API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Explorium API": {
+      "main": [
+        []
+      ]
+    },
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "ICP description to filters",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anthropic Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "ICP description to filters",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "63a68d00-616c-4570-8c19-03c3d118024f",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "0a70652f43c1b29dd16c35b61a38fd31c8004f58bc7e723bf43262a797407c77"
+  },
+  "nodeGroups": [],
+  "id": "PORTFOLIO_DEMO_WORKFLOW_ID",
+  "tags": []
+}

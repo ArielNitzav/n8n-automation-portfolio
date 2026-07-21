@@ -1,0 +1,19 @@
+[
+  {
+    "prospect_id": "example-prospect-id-001",
+    "full_name": "Example Candidate",
+    "role_evaluated": "Senior Backend Engineer",
+    "fit_score": 86,
+    "confidence": 78,
+    "recommendation": "yes",
+    "summary": "Strong backend profile with relevant high-scale systems experience and adjacent payments domain exposure.",
+    "top_reasons": [
+      "Backend engineering experience across distributed systems",
+      "Relevant Python and cloud infrastructure background",
+      "Experience in transaction-heavy product environments"
+    ],
+    "dealbreakers": [],
+    "missing_information": ["Current location flexibility unclear"],
+    "red_flags": []
+  }
+]
