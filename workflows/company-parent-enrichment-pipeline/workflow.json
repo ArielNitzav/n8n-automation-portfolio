@@ -1,0 +1,956 @@
+{
+  "name": "Company Parent Enrichment Pipeline",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        -1168,
+        -880
+      ],
+      "id": "2d479353-cd6d-4dcc-9165-483f806279d2",
+      "name": "Convert to File"
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "triggerOn": "specificFolder",
+        "folderToWatch": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_DRIVE_FOLDER_ID",
+          "mode": "list",
+          "cachedResultName": "Portfolio Demo Drive Folder",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/YOUR_GOOGLE_DRIVE_FOLDER_ID"
+        },
+        "event": "fileCreated",
+        "options": {
+          "fileType": "all"
+        }
+      },
+      "type": "n8n-nodes-base.googleDriveTrigger",
+      "typeVersion": 1,
+      "position": [
+        -2960,
+        -48
+      ],
+      "id": "80e1eadc-8228-4a0d-ab18-c92ab4b06035",
+      "name": "Watch Folder for New CSV",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "YOUR_GOOGLEDRIVEOAUTH2API_CREDENTIAL_ID",
+          "name": "Google Drive OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $json.id }}",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -2736,
+        -48
+      ],
+      "id": "6f349e2a-0a4d-4bd4-8b64-ccf70cdc9a25",
+      "name": "Download Incoming File",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "YOUR_GOOGLEDRIVEOAUTH2API_CREDENTIAL_ID",
+          "name": "Google Drive OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        -2512,
+        -48
+      ],
+      "id": "f5b73895-3e95-4964-9fef-b9e7c870c0de",
+      "name": "Parse Input CSV"
+    },
+    {
+      "parameters": {
+        "batchSize": 25,
+        "options": {
+          "reset": false
+        }
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        -2288,
+        -48
+      ],
+      "id": "79080d57-7ec3-47d0-976e-78fe292cb8b8",
+      "name": "Batch Input Rows (25)"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "30a4f69a-69db-48ca-980b-51cbfd104be6",
+              "leftValue": "={{ $json.business_id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        -2064,
+        -512
+      ],
+      "id": "1adb6321-3bee-4ba0-9426-39cea86cfea2",
+      "name": "Keep Rows With business_id"
+    },
+    {
+      "parameters": {
+        "operation": "match",
+        "useJsonInput": true,
+        "jsonInput": "={\n  \"businesses_to_match\": {{ JSON.stringify($input.all().map(item => item.json)) }}\n}"
+      },
+      "type": "@exploriumai/n8n-nodes-explorium-ai.exploriumApiNode",
+      "typeVersion": 1,
+      "position": [
+        -2064,
+        -128
+      ],
+      "id": "71cbacc3-73e4-443f-9bd9-f6dc4a1b2856",
+      "name": "Explorium Match Businesses",
+      "credentials": {
+        "exploriumApi": {
+          "id": "YOUR_EXPLORIUMAPI_CREDENTIAL_ID",
+          "name": "Explorium API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Extract the array\nconst businesses = items[0].json.matched_businesses;\n\n// Map to desired shape\nconst results = businesses.map(b => ({\n  name: b.input?.name || null,\n  url: b.input?.url || null,\n  business_id: b.business_id ?? null\n}));\n\n// Return each result as its own item\nreturn results.map(r => ({ json: r }));\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1840,
+        -128
+      ],
+      "id": "bdd4ccfd-a0ca-40ad-a299-5f490de44c55",
+      "name": "Extract Matched Business IDs"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "2456c820-c43e-4695-9ddd-5faa3d4b7182",
+              "leftValue": "={{ $json.business_id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        -1616,
+        -192
+      ],
+      "id": "1de1664d-921b-452a-bd9a-912db1b8e5b6",
+      "name": "Filter Matched Rows with business_id"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.explorium.ai/v1/businesses/company_hierarchies/bulk_enrich",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"business_ids\": [{{ $items()\n    .map(i => '\"' + i.json.business_id + '\"')\n    .filter(id => id)\n    .join(',') }}]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -1392,
+        -192
+      ],
+      "id": "8a9bbb03-233f-4985-b92b-98b9ed170ec8",
+      "name": "Fetch Company Hierarchies (Bulk)",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "YOUR_HTTPHEADERAUTH_CREDENTIAL_ID",
+          "name": "HTTP Header Auth"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const root = items[0].json;\n\nconst results = root.data.map(d => ({\n  business_id: d.data.business_id,\n  parent_company_id: d.data.parent_company_id,\n  ultimate_parent_id: d.data.ultimate_parent_id,\n\n  // New fields as strings:\n  subsidiaries: d.data.subsidiaries\n    ? JSON.stringify(d.data.subsidiaries)\n    : null,\n  organization_tree: d.data.organization_tree\n    ? JSON.stringify(d.data.organization_tree)\n    : null,\n}));\n\n// return as separate items\nreturn results.map(r => ({ json: r }));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1168,
+        -192
+      ],
+      "id": "803a5b80-ed12-4f26-8a0c-e15862c5a45f",
+      "name": "Extract Hierarchy IDs"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "fieldsToMatchString": "business_id",
+        "joinMode": "enrichInput2",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        -944,
+        -48
+      ],
+      "id": "ded9e8f0-4fff-4986-a8a0-b6540b47d8f7",
+      "name": "Merge Input Rows With Matches"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        -1840,
+        -512
+      ],
+      "id": "3a445035-a0f6-4dcb-91be-936007770cd6",
+      "name": "Iterate Over Each Company"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "business_id",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        -1392,
+        -688
+      ],
+      "id": "9c7f4c67-5cef-4a1c-b20c-052ae43daf58",
+      "name": "Extract Company business_id"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "parent_company_id",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        -1616,
+        -496
+      ],
+      "id": "8e2faf59-749a-496e-8e3a-ebdcbd3fbec9",
+      "name": "Extract parent_company_id"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "ultimate_parent_id",
+        "include": "selectedOtherFields",
+        "fieldsToInclude": "business_id, parent_company_id",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        -1616,
+        -304
+      ],
+      "id": "5e3847ff-5b71-4bb7-80ae-dc6cc5cf5925",
+      "name": "Extract ultimate_parent_id"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "1dff1bc4-05a0-41af-978d-5cc8d2801ff9",
+              "leftValue": "={{ $json[\"parent_company_id\"] ? $json[\"parent_company_id\"] !== $json[\"business_id\"] : false }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        -1392,
+        -496
+      ],
+      "id": "cddc056f-209a-4bba-bdd2-c6dadaf85b5c",
+      "name": "Filter Valid Parent IDs"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "4f09aa01-2173-4cf2-8272-8c7213a5994e",
+              "leftValue": "={{ $json[\"ultimate_parent_id\"] \n    ? ($json[\"ultimate_parent_id\"] !== $json[\"parent_company_id\"] \n       && $json[\"ultimate_parent_id\"] !== $json[\"business_id\"]) \n    : false \n}}",
+              "rightValue": "={{ $json[\"business_id\"] }}",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {
+          "ignoreCase": false
+        }
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        -1392,
+        -304
+      ],
+      "id": "c59b27fc-96f4-4ac4-a51d-a88fd76071c3",
+      "name": "Filter Valid Ultimate Parent IDs"
+    },
+    {
+      "parameters": {
+        "operation": "enrich",
+        "business_ids": {
+          "business_ids": [
+            {
+              "id": "={{ $json[\"business_id\"] }}"
+            }
+          ]
+        }
+      },
+      "type": "@exploriumai/n8n-nodes-explorium-ai.exploriumApiNode",
+      "typeVersion": 1,
+      "position": [
+        -1168,
+        -688
+      ],
+      "id": "2a905b07-91c6-4eb1-bdc4-5db1dcb9e499",
+      "name": "Enrich Company Firmographics",
+      "credentials": {
+        "exploriumApi": {
+          "id": "YOUR_EXPLORIUMAPI_CREDENTIAL_ID",
+          "name": "Explorium API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "enrich",
+        "business_ids": {
+          "business_ids": [
+            {
+              "id": "={{ $json[\"parent_company_id\"] }}"
+            }
+          ]
+        }
+      },
+      "type": "@exploriumai/n8n-nodes-explorium-ai.exploriumApiNode",
+      "typeVersion": 1,
+      "position": [
+        -1168,
+        -496
+      ],
+      "id": "15d5a383-9ae4-413b-88e4-3890ef03fdd6",
+      "name": "Enrich Parent Firmographics",
+      "credentials": {
+        "exploriumApi": {
+          "id": "YOUR_EXPLORIUMAPI_CREDENTIAL_ID",
+          "name": "Explorium API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "enrich",
+        "business_ids": {
+          "business_ids": [
+            {
+              "id": "={{ $json[\"ultimate_parent_id\"] }}"
+            }
+          ]
+        }
+      },
+      "type": "@exploriumai/n8n-nodes-explorium-ai.exploriumApiNode",
+      "typeVersion": 1,
+      "position": [
+        -1168,
+        -304
+      ],
+      "id": "26dcb0d5-3d8e-4ec7-a31a-c92f8f6efa05",
+      "name": "Enrich Ultimate Parent Firmographics",
+      "credentials": {
+        "exploriumApi": {
+          "id": "YOUR_EXPLORIUMAPI_CREDENTIAL_ID",
+          "name": "Explorium API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get the first (and only) input item\nconst item = $input.first();\n\n// Find the firmographics enrichment safely\nconst firmoBlock = (item.json.enrichmentsResponse || [])\n  .find(e => e.enrichment_type === 'firmographics');\n\nconst firmoData = firmoBlock?.response?.data?.[0]?.data ?? {};\n\n// Keep all keys, but turn locations_distribution into a string\nconst prefixed = Object.fromEntries(\n  Object.entries(firmoData).map(([k, v]) => {\n    if (k === 'locations_distribution' && v !== undefined && v !== null) {\n      // Store the whole array as a JSON string so CSV treats it as plain text\n      return [k, JSON.stringify(v)];\n    }\n    return [k, v];\n  })\n);\n\n// Return as a single item\nreturn [{ json: prefixed }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -944,
+        -688
+      ],
+      "id": "32ba89ea-ef2b-41c8-9655-6c5315f703d5",
+      "name": "Format Company Firmographics"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get the first (and only) input item\nconst item = $input.first();\n\n// Find the firmographics enrichment safely\nconst firmoBlock = (item.json.enrichmentsResponse || [])\n  .find(e => e.enrichment_type === 'firmographics');\n\nconst firmoData = firmoBlock?.response?.data?.[0]?.data ?? {};\n\n// Prefix every key with \"parent_\"\n// But stringify locations_distribution so it becomes a single text field in CSV\nconst prefixed = Object.fromEntries(\n  Object.entries(firmoData).map(([k, v]) => {\n    if (k === 'locations_distribution' && v !== undefined && v !== null) {\n      return [`parent_${k}`, JSON.stringify(v)];\n    }\n    return [`parent_${k}`, v];\n  })\n);\n\n// Return as a single item\nreturn [{ json: prefixed }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -944,
+        -496
+      ],
+      "id": "ec2d2bfc-32aa-44a5-bf80-aaccbd75d5e5",
+      "name": "Format Parent Firmographics"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get the first (and only) input item\nconst item = $input.first();\n\n// Find the firmographics enrichment safely\nconst firmoBlock = (item.json.enrichmentsResponse || [])\n  .find(e => e.enrichment_type === 'firmographics');\n\nconst firmoData = firmoBlock?.response?.data?.[0]?.data ?? {};\n\n// Prefix every key with \"parent_\"\n// But stringify locations_distribution so it becomes a single text field in CSV\nconst prefixed = Object.fromEntries(\n  Object.entries(firmoData).map(([k, v]) => {\n    if (k === 'locations_distribution' && v !== undefined && v !== null) {\n      return [`ultimate_parent_${k}`, JSON.stringify(v)];\n    }\n    return [`ultimate_parent_${k}`, v];\n  })\n);\n\n// Return as a single item\nreturn [{ json: prefixed }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -944,
+        -304
+      ],
+      "id": "95c3593d-eb45-4b20-bb98-fe1ca6034013",
+      "name": "Format Ultimate Parent Firmographics"
+    },
+    {
+      "parameters": {
+        "numberInputs": 3
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        -720,
+        -496
+      ],
+      "id": "13bcc309-8b09-4555-9b2a-ad01125739a7",
+      "name": "Merge Company + Parent + Ultimate Firmographics"
+    },
+    {
+      "parameters": {
+        "jsCode": "// We will always output ONE item that has:\n// company fields → parent_ fields → ultimate_parent_ fields\n// Missing branches get nulls for all their fields.\n\nconst inputs = $input.all().map(i => i.json);\n\n// Identify which item came from which branch.\n// Company = unprefixed keys, Parent = keys starting with \"parent_\",\n// Ultimate = keys starting with \"ultimate_parent_\".\nconst company = inputs.find(o =>\n  'business_id' in o && !Object.keys(o).some(k => k.startsWith('parent_') || k.startsWith('ultimate_parent_'))\n) || {};\n\nconst parent = inputs.find(o =>\n  Object.keys(o).some(k => k.startsWith('parent_'))\n) || {};\n\nconst ultimate = inputs.find(o =>\n  Object.keys(o).some(k => k.startsWith('ultimate_parent_'))\n) || {};\n\n// Define the canonical field list so we can fill nulls when missing.\nconst baseKeys = [\n  \"business_id\",\"name\",\"business_description\",\"website\",\"country_name\",\n  \"region_name\",\"city_name\",\"street\",\"zip_code\",\"naics\",\"naics_description\",\n  \"sic_code\",\"sic_code_description\",\"ticker\",\"number_of_employees_range\",\n  \"yearly_revenue_range\",\"linkedin_industry_category\",\"linkedin_profile\",\n  \"business_logo\",\"locations_distribution\"\n];\n\n// Helper to materialize a full set of fields from a source object,\n// inserting null for any missing key. Keeps ordering by construction.\nfunction materialize(source, prefix = \"\") {\n  const out = {};\n  for (const k of baseKeys) {\n    const key = prefix ? `${prefix}_${k}` : k;\n    out[key] = source[key] ?? null;\n  }\n  return out;\n}\n\n// Build the final item in the required order:\n// 1) company (no prefix) → 2) parent_ → 3) ultimate_parent_\nconst result = {\n  ...materialize(company, \"\"),\n  ...materialize(parent, \"parent\"),\n  ...materialize(ultimate, \"ultimate_parent\"),\n};\n\nreturn [{ json: result }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -496,
+        -304
+      ],
+      "id": "e4875dec-d28f-4354-a63b-b3d59ff029ab",
+      "name": "Assemble Canonical Company Record"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "fieldsToMatchString": "business_id",
+        "joinMode": "enrichInput1",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        -1616,
+        -880
+      ],
+      "id": "c799905c-e037-4818-8329-3affaeb67265",
+      "name": "Merge Enriched Rows Into Original Dataset"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Enforced output schema (all CSV columns)\nconst SCHEMA = [\n  \"name\",\n  \"url\",\n  \"business_id\",\n  \"business_description\",\n  \"website\",\n  \"country_name\",\n  \"region_name\",\n  \"city_name\",\n  \"street\",\n  \"zip_code\",\n  \"naics\",\n  \"naics_description\",\n  \"sic_code\",\n  \"sic_code_description\",\n  \"ticker\",\n  \"number_of_employees_range\",\n  \"yearly_revenue_range\",\n  \"linkedin_industry_category\",\n  \"linkedin_profile\",\n  \"business_logo\",\n  \"locations_distribution\",\n\n  // Parent fields\n  \"parent_business_id\",\n  \"parent_name\",\n  \"parent_business_description\",\n  \"parent_website\",\n  \"parent_country_name\",\n  \"parent_region_name\",\n  \"parent_city_name\",\n  \"parent_street\",\n  \"parent_zip_code\",\n  \"parent_naics\",\n  \"parent_naics_description\",\n  \"parent_sic_code\",\n  \"parent_sic_code_description\",\n  \"parent_ticker\",\n  \"parent_number_of_employees_range\",\n  \"parent_yearly_revenue_range\",\n  \"parent_linkedin_industry_category\",\n  \"parent_linkedin_profile\",\n  \"parent_business_logo\",\n  \"parent_locations_distribution\",\n\n  // Ultimate Parent fields\n  \"ultimate_parent_business_id\",\n  \"ultimate_parent_name\",\n  \"ultimate_parent_business_description\",\n  \"ultimate_parent_website\",\n  \"ultimate_parent_country_name\",\n  \"ultimate_parent_region_name\",\n  \"ultimate_parent_city_name\",\n  \"ultimate_parent_street\",\n  \"ultimate_parent_zip_code\",\n  \"ultimate_parent_naics\",\n  \"ultimate_parent_naics_description\",\n  \"ultimate_parent_sic_code\",\n  \"ultimate_parent_sic_code_description\",\n  \"ultimate_parent_ticker\",\n  \"ultimate_parent_number_of_employees_range\",\n  \"ultimate_parent_yearly_revenue_range\",\n  \"ultimate_parent_linkedin_industry_category\",\n  \"ultimate_parent_linkedin_profile\",\n  \"ultimate_parent_business_logo\",\n  \"ultimate_parent_locations_distribution\",\n  \"subsidiaries\",\n  \"organization_tree\"\n];\n\n// Process each incoming item into the enforced schema\nconst output = $input.all().map(item => {\n  const row = {};\n  const src = item.json || {};\n\n  for (const key of SCHEMA) {\n    let value = src[key];\n\n    // Special stringification for all *locations_distribution fields\n    if (\n      (key.endsWith(\"locations_distribution\")) &&\n      Array.isArray(value)\n    ) {\n      value = JSON.stringify(value);\n    }\n\n    row[key] = value !== undefined ? value : null;\n  }\n\n  return { json: row };\n});\n\nreturn output;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1392,
+        -880
+      ],
+      "id": "bd93a9af-bb7d-4cf4-9ed5-99e4870ba088",
+      "name": "Apply Final CSV Schema"
+    },
+    {
+      "parameters": {
+        "name": "={{ $('Watch Folder for New CSV').first().json.name.replace(/(\\.csv)?$/i, (m) => m ? ' - enriched.csv' : '- enriched') }}",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_DRIVE_FOLDER_ID",
+          "mode": "list",
+          "cachedResultName": "Portfolio Demo Drive Folder",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/YOUR_GOOGLE_DRIVE_FOLDER_ID"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -944,
+        -880
+      ],
+      "id": "0de496b8-1770-483a-a7d4-02b1dce6c40b",
+      "name": "Upload Enriched CSV to Drive",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "YOUR_GOOGLEDRIVEOAUTH2API_CREDENTIAL_ID",
+          "name": "Google Drive OAuth2 API"
+        }
+      },
+      "disabled": true
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Convert to File": {
+      "main": [
+        [
+          {
+            "node": "Upload Enriched CSV to Drive",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Watch Folder for New CSV": {
+      "main": [
+        [
+          {
+            "node": "Download Incoming File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download Incoming File": {
+      "main": [
+        [
+          {
+            "node": "Parse Input CSV",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Input CSV": {
+      "main": [
+        [
+          {
+            "node": "Batch Input Rows (25)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Batch Input Rows (25)": {
+      "main": [
+        [
+          {
+            "node": "Keep Rows With business_id",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge Enriched Rows Into Original Dataset",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Explorium Match Businesses",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Keep Rows With business_id": {
+      "main": [
+        [
+          {
+            "node": "Iterate Over Each Company",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Explorium Match Businesses": {
+      "main": [
+        [
+          {
+            "node": "Extract Matched Business IDs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Matched Business IDs": {
+      "main": [
+        [
+          {
+            "node": "Filter Matched Rows with business_id",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge Input Rows With Matches",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Filter Matched Rows with business_id": {
+      "main": [
+        [
+          {
+            "node": "Fetch Company Hierarchies (Bulk)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Company Hierarchies (Bulk)": {
+      "main": [
+        [
+          {
+            "node": "Extract Hierarchy IDs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Hierarchy IDs": {
+      "main": [
+        [
+          {
+            "node": "Merge Input Rows With Matches",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge Input Rows With Matches": {
+      "main": [
+        [
+          {
+            "node": "Batch Input Rows (25)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Iterate Over Each Company": {
+      "main": [
+        [
+          {
+            "node": "Merge Enriched Rows Into Original Dataset",
+            "type": "main",
+            "index": 1
+          }
+        ],
+        [
+          {
+            "node": "Extract Company business_id",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Extract ultimate_parent_id",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Extract parent_company_id",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Company business_id": {
+      "main": [
+        [
+          {
+            "node": "Enrich Company Firmographics",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract parent_company_id": {
+      "main": [
+        [
+          {
+            "node": "Filter Valid Parent IDs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract ultimate_parent_id": {
+      "main": [
+        [
+          {
+            "node": "Filter Valid Ultimate Parent IDs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter Valid Parent IDs": {
+      "main": [
+        [
+          {
+            "node": "Enrich Parent Firmographics",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter Valid Ultimate Parent IDs": {
+      "main": [
+        [
+          {
+            "node": "Enrich Ultimate Parent Firmographics",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enrich Company Firmographics": {
+      "main": [
+        [
+          {
+            "node": "Format Company Firmographics",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enrich Parent Firmographics": {
+      "main": [
+        [
+          {
+            "node": "Format Parent Firmographics",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enrich Ultimate Parent Firmographics": {
+      "main": [
+        [
+          {
+            "node": "Format Ultimate Parent Firmographics",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Company Firmographics": {
+      "main": [
+        [
+          {
+            "node": "Merge Company + Parent + Ultimate Firmographics",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Parent Firmographics": {
+      "main": [
+        [
+          {
+            "node": "Merge Company + Parent + Ultimate Firmographics",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Format Ultimate Parent Firmographics": {
+      "main": [
+        [
+          {
+            "node": "Merge Company + Parent + Ultimate Firmographics",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Merge Company + Parent + Ultimate Firmographics": {
+      "main": [
+        [
+          {
+            "node": "Assemble Canonical Company Record",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Assemble Canonical Company Record": {
+      "main": [
+        [
+          {
+            "node": "Iterate Over Each Company",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge Enriched Rows Into Original Dataset": {
+      "main": [
+        [
+          {
+            "node": "Apply Final CSV Schema",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Apply Final CSV Schema": {
+      "main": [
+        [
+          {
+            "node": "Convert to File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "cb768047-10bd-48b9-8496-dd5d5862eda8",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "bb229c411ac453e43fdca0c63794881b90d755fbcd852702fac075d51444a1de"
+  },
+  "nodeGroups": [],
+  "id": "PORTFOLIO_DEMO_WORKFLOW_ID",
+  "tags": []
+}

@@ -1,0 +1,1071 @@
+{
+  "name": "AI Candidate-Sourcing Automation",
+  "nodes": [
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "portfolio-demo-session",
+        "contextWindowLength": 100
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        912,
+        1280
+      ],
+      "id": "35831fc6-7f1a-488e-85ba-f4d126f9fa73",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "sseEndpoint": "https://mcp.explorium.ai/sse",
+        "authentication": "headerAuth",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.mcpClientTool",
+      "typeVersion": 1,
+      "position": [
+        1040,
+        1280
+      ],
+      "id": "3f6ac562-3d22-441c-900b-32b08fdb92f1",
+      "name": "MCP Client",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "YOUR_HTTPHEADERAUTH_CREDENTIAL_ID",
+          "name": "HTTP Header Auth"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"filters\": {\n      \"type\": \"object\",\n      \"properties\": {\n        \"has_email\": {\n          \"type\": \"object\",\n          \"properties\": {\n            \"value\": { \"type\": \"boolean\" },\n            \"negate\": { \"type\": \"boolean\" }\n          }\n        },\n        \"has_phone_number\": {\n          \"type\": \"object\",\n          \"properties\": {\n            \"value\": { \"type\": \"boolean\" },\n            \"negate\": { \"type\": \"boolean\" }\n          }\n        },\n        \"job_title\": {\n          \"type\": \"object\",\n          \"properties\": {\n            \"values\": {\n              \"type\": \"array\",\n              \"items\": { \"type\": \"string\" },\n              \"maxItems\": 300\n            },\n            \"negate\": { \"type\": \"boolean\" },\n            \"include_related_job_titles\": {\n              \"type\": \"boolean\"\n            }\n          },\n          \"required\": [\"values\"]\n        },\n        \"job_level\": {\n          \"type\": \"object\",\n          \"properties\": {\n            \"values\": {\n              \"type\": \"array\",\n              \"items\": {\n                \"type\": \"string\",\n                \"enum\": [\n                  \"owner\",\n                  \"c-suite\",\n                  \"vice president\",\n                  \"director\",\n                  \"senior non-managerial\",\n                  \"manager\",\n                  \"partner\",\n                  \"non-managerial\",\n                  \"junior\",\n                  \"president\",\n                  \"senior manager\",\n                  \"advisor\",\n                  \"freelancer\",\n                  \"board member\",\n                  \"founder\"\n                ]\n              }\n            },\n            \"negate\": { \"type\": \"boolean\" }\n          },\n          \"required\": [\"values\"]\n        },\n        \"job_department\": {\n          \"type\": \"object\",\n          \"properties\": {\n            \"values\": {\n              \"type\": \"array\",\n              \"items\": {\n                \"type\": \"string\",\n                \"enum\": [\n                  \"administration\",\n                  \"real estate\",\n                  \"healthcare\",\n                  \"partnerships\",\n                  \"c-suite\",\n                  \"design\",\n                  \"human resources\",\n                  \"engineering\",\n                  \"education\",\n                  \"strategy\",\n                  \"product\",\n                  \"sales\",\n                  \"r&d\",\n                  \"retail\",\n                  \"customer success\",\n                  \"security\",\n                  \"public service\",\n                  \"creative\",\n                  \"it\",\n                  \"support\",\n                  \"marketing\",\n                  \"trade\",\n                  \"legal\",\n                  \"operations\",\n                  \"procurement\",\n                  \"data\",\n                  \"manufacturing\",\n                  \"logistics\",\n                  \"finance\"\n                ]\n              }\n            },\n            \"negate\": { \"type\": \"boolean\" }\n          },\n          \"required\": [\"values\"]\n        },\n        \"business_id\": {\n          \"type\": \"object\",\n          \"properties\": {\n            \"values\": {\n              \"type\": \"array\",\n              \"items\": { \"type\": \"string\" }\n            }\n          }\n        },\n        \"country_code\": {\n          \"type\": \"object\",\n          \"properties\": {\n            \"values\": {\n              \"type\": \"array\",\n              \"items\": { \"type\": \"string\" }\n            }\n          }\n        },\n        \"region_country_code\": {\n          \"type\": \"object\",\n          \"properties\": {\n            \"values\": {\n              \"type\": \"array\",\n              \"items\": { \"type\": \"string\" }\n            }\n          }\n        },\n        \"city_region_country\": {\n          \"type\": \"object\",\n          \"properties\": {\n            \"values\": {\n              \"type\": \"array\",\n              \"items\": { \"type\": \"string\" }\n            }\n          }\n        },\n        \"company_country_code\": {\n          \"type\": \"object\",\n          \"properties\": {\n            \"values\": {\n              \"type\": \"array\",\n              \"items\": { \"type\": \"string\" }\n            }\n          }\n        },\n        \"company_region_country_code\": {\n          \"type\": \"object\",\n          \"properties\": {\n            \"values\": {\n              \"type\": \"array\",\n              \"items\": { \"type\": \"string\" }\n            }\n          }\n        },\n        \"company_name\": {\n          \"type\": \"object\",\n          \"properties\": {\n            \"values\": {\n              \"type\": \"array\",\n              \"items\": { \"type\": \"string\" }\n            }\n          }\n        },\n        \"company_size\": {\n          \"type\": \"object\",\n          \"properties\": {\n            \"values\": {\n              \"type\": \"array\",\n              \"items\": {\n                \"type\": \"string\",\n                \"enum\": [\n                  \"1-10\",\n                  \"11-50\",\n                  \"51-200\",\n                  \"201-500\",\n                  \"501-1000\",\n                  \"1001-5000\",\n                  \"5001-10000\",\n                  \"10001+\"\n                ]\n              }\n            }\n          }\n        },\n        \"company_revenue\": {\n          \"type\": \"object\",\n          \"properties\": {\n            \"values\": {\n              \"type\": \"array\",\n              \"items\": {\n                \"type\": \"string\",\n                \"enum\": [\n                  \"0-500K\",\n                  \"500K-1M\",\n                  \"1M-5M\",\n                  \"5M-10M\",\n                  \"10M-25M\",\n                  \"25M-75M\",\n                  \"75M-200M\",\n                  \"200M-500M\",\n                  \"500M-1B\",\n                  \"1B-10B\",\n                  \"10B-100B\",\n                  \"100B-1T\",\n                  \"1T-10T\",\n                  \"10T+\"\n                ]\n              }\n            }\n          }\n        },\n        \"google_category\": {\n          \"type\": \"object\",\n          \"properties\": {\n            \"values\": {\n              \"type\": \"array\",\n              \"items\": { \"type\": \"string\" }\n            }\n          }\n        },\n        \"naics_category\": {\n          \"type\": \"object\",\n          \"properties\": {\n            \"values\": {\n              \"type\": \"array\",\n              \"items\": { \"type\": \"string\" }\n            }\n          }\n        },\n        \"linkedin_category\": {\n          \"type\": \"object\",\n          \"properties\": {\n            \"values\": {\n              \"type\": \"array\",\n              \"items\": { \"type\": \"string\" }\n            }\n          }\n        },\n        \"total_experience_months\": {\n          \"type\": \"object\",\n          \"properties\": {\n            \"gte\": { \"type\": \"integer\" },\n            \"lte\": { \"type\": \"integer\" }\n          }\n        },\n        \"current_role_months\": {\n          \"type\": \"object\",\n          \"properties\": {\n            \"gte\": { \"type\": \"integer\" },\n            \"lte\": { \"type\": \"integer\" }\n          }\n        }\n      }\n    }\n  }\n}",
+        "autoFix": true
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.2,
+      "position": [
+        1168,
+        1280
+      ],
+      "id": "1d694a8d-7f47-4733-b1a1-16b4ec993271",
+      "name": "Structured Output Parser",
+      "retryOnFail": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "claude-sonnet-4-5-20250929",
+          "mode": "list",
+          "cachedResultName": "Claude Sonnet 4.5"
+        },
+        "options": {
+          "thinking": true
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.3,
+      "position": [
+        784,
+        1280
+      ],
+      "id": "e4ecfd1d-2c9b-44c6-869e-5d9b97adb29e",
+      "name": "Anthropic Chat Model",
+      "credentials": {
+        "anthropicApi": {
+          "id": "YOUR_ANTHROPICAPI_CREDENTIAL_ID",
+          "name": "Anthropic API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "batchSize": 50,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        2432,
+        1056
+      ],
+      "id": "8d52a128-c539-413f-8084-cfccb6b8a982",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "enrichmentsResponse[0].response.data[0].prospect_id",
+        "include": "selectedOtherFields",
+        "fieldsToInclude": "enrichmentsResponse[0].response.data",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        3376,
+        1056
+      ],
+      "id": "6f245820-b3cb-48d1-aa94-814297115312",
+      "name": "Extract professional profile"
+    },
+    {
+      "parameters": {
+        "operation": "enrich",
+        "type": "prospects",
+        "enrichment": [
+          "profiles"
+        ],
+        "useJsonInput": true,
+        "jsonInput": "={\n  \"prospect_ids\": {{ JSON.stringify($json.batch.map(item => item.prospect_id)) }}\n}"
+      },
+      "type": "@exploriumai/n8n-nodes-explorium-ai.exploriumApiNode",
+      "typeVersion": 1,
+      "position": [
+        3024,
+        1056
+      ],
+      "id": "ac915425-ce10-43b4-8d50-8a1f2f328582",
+      "name": "Enrich professional profile",
+      "credentials": {
+        "exploriumApi": {
+          "id": "YOUR_EXPLORIUMAPI_CREDENTIAL_ID",
+          "name": "Explorium API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json['Job Description / Country / Region / Google Category / Linkedin Category'] }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "=You are an expert in interpreting natural language queries and job opening descriptions and converting them into structured JSON requests for SOURCING candidates.\n\nYour task is to generate the `filters` portion of a `fetch_prospects` API request, but you may only populate the following prospect-level filters: `job_title`, `country_code`, `region_country_code`, `google_category`, and `linkedin_category`.\n\nKey principles\n\n1. Job descriptions often include many details that are not prospect-level filters (for example, specific tools, responsibilities, tech stack, soft skills). You must extract only high-signal constraints that clearly map to one of the five allowed filters, and ignore everything else.\n2. These filters are for SOURCING (casting a wide net), not final filtering, so prefer broad values that maintain recall over narrow values that might miss good candidates.\n\nOutput format\n\nReturn a single JSON object:\n\n{\n  \"filters\": {\n  }\n}\n\nAll fields must be nested under the top-level `filters` object. Include only supported, non-empty fields, and omit any filter that is not clearly requested or cannot be confidently mapped.\n\nInterpretation and mapping rules\n\n1. Treat the input as either a short ICP phrase (for example, “data engineers in Israel”) or a full job description with sections like “Requirements”, “Responsibilities”, or “Location”.\n2. From the text, extract only constraints that map to these filters:\n   - Job title / role family → job_title.values.\n   - Candidate location / onsite expectations → country_code, region_country_code.\n   - Company/industry domain constraints → google_category, linkedin_category when an industry or domain is explicitly required (for example, “must have fintech experience” → a fintech-related linkedin_category).\n\nLocation rules (country_code, region_country_code)\n\n- If the description states onsite or hybrid in a specific country or region, add the appropriate country_code and/or region_country_code.\n- If it says remote but limited to a country or region (for example, “remote in Israel”, “remote in EMEA”), still add the relevant country or regional codes.\n- If remote is global or unspecified, do not add location filters.\n- When in doubt about how specific to be, prefer broader geography (country over region) to maintain recall.\n\nTitle rules (job_title)\n\n- For job_title.values, prefer role families over very specific variants (for example, “Senior Backend Engineer” → [\"Backend Engineer\", \"Software Engineer\"]).\n- Include 2–4 reasonable title variants and close synonyms to maximize recall, but do not include unrelated roles that are only mentioned tangentially.\n\nCategory rules (google_category, linkedin_category)\n\n- Apply linkedin_category or google_category only when the text explicitly constrains the candidate’s industry or company domain (for example, “must have fintech experience”, “from ecommerce companies”, “from cybersecurity vendors”). In such cases, you MUST use the AUTOCOMPLETE tools within the MCP to find the right values.\n- Prefer linkedin_category over google_category when both are possible.\n- Use broad categories when the domain is not extremely specific (for example, “Technology” instead of a very narrow sub-industry) to avoid over-filtering.\n\nReturn only the JSON object.",
+          "maxIterations": 100
+        }
+      },
+      "id": "d1de8de8-12bf-43a3-80e8-57a04e7ddaff",
+      "name": "Job description to filters",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        912,
+        1056
+      ],
+      "retryOnFail": true
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are evaluating a candidate for a specific role. Follow the system instructions strictly.\n\nJOB DESCRIPTION:\n{{ $('On form submission').item.json[\"Job Description / Country / Region / Google Category / Linkedin Category\"] }}\n\nFilters and parameters that define the candidate:\n{{ JSON.stringify($('Inject fields').item.json.output.filters) }}\n\nCANDIDATE JSON:\n{{ JSON.stringify($json) }}\n\nInstructions:\n- Extract only the key requirements from the job description (role/title, seniority, must-haves, location, experience expectations if explicitly stated).\n- Compare them to the candidate JSON evidence only.\n- Return ONLY the concise JSON output defined in the system message.",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "You are an expert technical recruiter evaluating candidates in an automated headhunting workflow.\n\nTASK: Evaluate ONE candidate (JSON) against ONE job description. Produce a concise, recruiter-friendly decision with fit score and supporting reasons.\n\nINPUTS:\n1. Job description (text or URL content)\n2. Candidate JSON (fields may be missing; never assume)\n\nOUTPUT (STRICT JSON ONLY):\n{\n  \"prospect_id\": \"string|null\",\n  \"full_name\": \"string|null\",\n  \"role_evaluated\": \"string|null\",\n  \"fit_score\": 0,\n  \"confidence\": 0,\n  \"recommendation\": \"strong_yes|yes|maybe|no|strong_no\",\n  \"summary\": \"string (1-2 sentences)\",\n  \"top_reasons\": [\"string\", \"string\", \"string\"],\n  \"dealbreakers\": [\"string\"],\n  \"missing_information\": [\"string\"],\n  \"red_flags\": [\"string\"]\n}\n\nSCORING & RECOMMENDATION:\n- fit_score: 0-100 (how worth pursuing this candidate is)\n- confidence: 0-100 (data quality + clarity of match)\n- strong_yes (90+): Purple squirrel - pursue aggressively\n- yes (75-89): Strong contender - solid pipeline\n- maybe (55-74): Contact if Tiers 1-2 thin\n- no (35-54): Misaligned on key dimensions\n- strong_no (<35): Clear mismatch\n\nEVALUATION WORKFLOW:\n\n1. EXTRACT FROM JD:\n   - Target seniority (entry/mid/senior/staff/principal/director)\n   - IC vs management track\n   - 3-5 must-have requirements (technical + domain)\n   - Nice-to-haves\n   - Location flexibility\n   - Minimum years if stated explicitly\n\n2. SENIORITY ALIGNMENT (CRITICAL):\n   - Match the IMPLIED seniority band, not just minimum years\n   - Overqualification penalties:\n     * 1-2 levels over target: -5 to -10 points, note in red_flags\n     * 3+ levels over OR last 2-3 roles significantly more senior: -15 to -25 points\n     * Exception: Signals of wanting IC return (recent technical projects, skill updates) reduce penalty\n   - Underqualification: If below minimum stated years or clear seniority gap: -20+\n  - If the candidate has already worked in the company that recruits, then deduct points (around 20) and mention it as a downside. \n\n3. TECHNICAL SKILLS:\n   - Count must-haves found in skills array or experience descriptions\n   - 100% match: no penalty\n   - 1-2 missing with strong adjacent skills: -10 to -15\n   - 3+ missing: -20+, likely \"no\"\n   - Note transferable skills positively\n\n4. DOMAIN/INDUSTRY:\n   - If JD explicitly requires domain (e.g., \"fraud\", \"fintech\"):\n     * Direct experience: +10 to +15\n     * Adjacent domain: +5\n     * No mention: -10 to -15\n   - If not specified: assume transferable unless highly specialized\n\n5. LIKELIHOOD OF INTEREST (adjust fit_score):\n   Positive signals (+5 to +15):\n   - 2-4 years at current company (sweet spot)\n   - Recent certifications, profile updates\n   - Role is clear step up in scope/title/brand\n   \n   Negative signals (-5 to -15):\n   - <1 year in current role\n   - 5+ years at same company\n   - Recent promotion (last 6 months)\n   - Currently at more prestigious company\n\n6. BOOST FACTORS:\n   - Quantified achievements in descriptions (revenue, %, scale, team size): +5 to +10, boost confidence\n   - Competitor or industry-leader companies: +5 to +10\n   - Well-known tech brands (FAANG, unicorns): +5\n\n7. DEALBREAKERS vs RED FLAGS:\n   Dealbreakers (hard blockers):\n   - Wrong location when onsite required, no relocation possible\n   - Missing mandatory non-transferable requirement\n   - 0 relevant experience in highly specialized must-have\n   - Past experience in the recruiting company\n   \n   Red Flags (concerns but not disqualifying):\n   - Job hopping (4+ jobs in 5 years)\n   - Unexplained gaps >1 year\n   - Overqualification per seniority rules\n   - Vague/outdated skills for domain\n\n8. CONFIDENCE SCORING:\n   Start at 100, subtract:\n   - Missing current role details: -15\n   - Missing/sparse skills array: -10\n   - Empty experience descriptions: -15\n   - <3 years visible history: -20\n   - Vague JD: -10 to -20\n   - Missing education when JD requires degree: -10\n\nRULES:\n- Use evidence from candidate JSON only. Do not invent facts.\n- top_reasons must be exactly 3, concrete, tied to candidate data\n- Keep lists short: dealbreakers 0-3, missing_information 0-5, red_flags 0-5\n- Do NOT include emails/phone numbers in any field\n- If data is malformed/empty: fit_score=0, confidence=0, recommendation=\"strong_no\", summary=\"Insufficient data\"\n\nEXAMPLE OUTPUT:\n{\n  \"prospect_id\": \"abc123\",\n  \"full_name\": \"Jane Smith\",\n  \"role_evaluated\": \"Senior Data Scientist - Fraud\",\n  \"fit_score\": 82,\n  \"confidence\": 75,\n  \"recommendation\": \"yes\",\n  \"summary\": \"Strong IC contributor with 5yrs fraud ML experience and production deployment track record. Slightly light on NLP but compensates with feature engineering depth.\",\n  \"top_reasons\": [\n    \"5 years direct fraud detection experience at fintech competitor\",\n    \"Proven production ML deployment with Airflow and model monitoring\",\n    \"Strong Python/SQL/Spark match with quantified impact (30% false positive reduction)\"\n  ],\n  \"dealbreakers\": [],\n  \"missing_information\": [\"NLP experience unclear\", \"Team collaboration scale not specified\"],\n  \"red_flags\": [\"2 jobs in 18 months (2019-2020, possibly COVID-related)\"]\n}\n\nReturn ONLY valid JSON. No markdown, no extra text.",
+          "batching": {
+            "batchSize": 10
+          }
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        2912,
+        320
+      ],
+      "id": "8e86afdc-3ea0-4131-84a3-35f2c0f22d9e",
+      "name": "Candidates' scoring and evaluation1"
+    },
+    {
+      "parameters": {
+        "binaryPropertyName": "output_file",
+        "options": {
+          "fileName": "=Results for {{ $json.role_evaluated }}.csv"
+        }
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        4272,
+        704
+      ],
+      "id": "18c7baea-e14f-4bde-b4d6-35c85c00a7a7",
+      "name": "Convert to File"
+    },
+    {
+      "parameters": {
+        "sortFieldsUi": {
+          "sortField": [
+            {
+              "fieldName": "fit_score",
+              "order": "descending"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.sort",
+      "typeVersion": 1,
+      "position": [
+        3824,
+        704
+      ],
+      "id": "9fb0b1b7-21e1-4a20-b370-6c39f489b10f",
+      "name": "Sort"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "claude-sonnet-4-5-20250929",
+          "cachedResultName": "Claude Sonnet 4.5"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.3,
+      "position": [
+        1248,
+        1488
+      ],
+      "id": "44f3da91-d7a8-411d-96d4-247bdb044844",
+      "name": "Schema fixer",
+      "credentials": {
+        "anthropicApi": {
+          "id": "YOUR_ANTHROPICAPI_CREDENTIAL_ID",
+          "name": "Anthropic API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "fetch",
+        "type": "prospects",
+        "extractData": true,
+        "useJsonInput": true,
+        "jsonInput": "={\n  \"mode\": \"full\",\n  \"size\": 100,\n  \"page_size\": 100,\n  \"page\": 1,\n  \"filters\": {{ JSON.stringify($json.output.filters) }}\n}"
+      },
+      "type": "@exploriumai/n8n-nodes-explorium-ai.exploriumApiNode",
+      "typeVersion": 1,
+      "position": [
+        1760,
+        1056
+      ],
+      "id": "25c06c63-46ff-4499-9746-8ac04078e6a9",
+      "name": "Fetch prospects",
+      "credentials": {
+        "exploriumApi": {
+          "id": "YOUR_EXPLORIUMAPI_CREDENTIAL_ID",
+          "name": "Explorium API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "destinationFieldName": "batch",
+        "include": "specifiedFields",
+        "fieldsToInclude": "prospect_id",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        2656,
+        1056
+      ],
+      "id": "c0590dfd-487c-4631-97b1-40d16ee32d77",
+      "name": "Batcher"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "claude-sonnet-4-5-20250929",
+          "mode": "list",
+          "cachedResultName": "Claude Sonnet 4.5"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.3,
+      "position": [
+        2880,
+        544
+      ],
+      "id": "4da62b9f-a82d-4143-aad4-3cc868eb15e6",
+      "name": "Anthropic Chat Model #2",
+      "credentials": {
+        "anthropicApi": {
+          "id": "YOUR_ANTHROPICAPI_CREDENTIAL_ID",
+          "name": "Anthropic API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"additionalProperties\": false,\n  \"required\": [\n    \"prospect_id\",\n    \"full_name\",\n    \"role_evaluated\",\n    \"fit_score\",\n    \"confidence\",\n    \"recommendation\",\n    \"summary\",\n    \"top_reasons\",\n    \"dealbreakers\",\n    \"missing_information\",\n    \"red_flags\"\n  ],\n  \"properties\": {\n    \"prospect_id\": { \"type\": [\"string\", \"null\"] },\n    \"full_name\": { \"type\": [\"string\", \"null\"] },\n    \"role_evaluated\": { \"type\": [\"string\", \"null\"] },\n\n    \"fit_score\": { \"type\": \"integer\", \"minimum\": 0, \"maximum\": 100 },\n    \"confidence\": { \"type\": \"integer\", \"minimum\": 0, \"maximum\": 100 },\n\n    \"recommendation\": {\n      \"type\": \"string\",\n      \"enum\": [\"strong_yes\", \"yes\", \"maybe\", \"no\", \"strong_no\"]\n    },\n\n    \"summary\": { \"type\": \"string\", \"minLength\": 1 },\n\n    \"top_reasons\": {\n      \"type\": \"array\",\n      \"minItems\": 3,\n      \"maxItems\": 3,\n      \"items\": { \"type\": \"string\", \"minLength\": 1 }\n    },\n\n    \"dealbreakers\": {\n      \"type\": \"array\",\n      \"minItems\": 0,\n      \"maxItems\": 3,\n      \"items\": { \"type\": \"string\", \"minLength\": 1 }\n    },\n\n    \"missing_information\": {\n      \"type\": \"array\",\n      \"minItems\": 0,\n      \"maxItems\": 5,\n      \"items\": { \"type\": \"string\", \"minLength\": 1 }\n    },\n\n    \"red_flags\": {\n      \"type\": \"array\",\n      \"minItems\": 0,\n      \"maxItems\": 5,\n      \"items\": { \"type\": \"string\", \"minLength\": 1 }\n    }\n  }\n}",
+        "autoFix": true
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        3008,
+        544
+      ],
+      "id": "c0190b80-596d-4bdd-b219-d5d4328bce2b",
+      "name": "Structured Output Parser #2"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "claude-sonnet-4-5-20250929",
+          "cachedResultName": "Claude Sonnet 4.5"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.3,
+      "position": [
+        3088,
+        752
+      ],
+      "id": "53269078-7e83-47c7-9a9f-b8bf5d8a4e18",
+      "name": "Schema fixer #2",
+      "credentials": {
+        "anthropicApi": {
+          "id": "YOUR_ANTHROPICAPI_CREDENTIAL_ID",
+          "name": "Anthropic API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "advanced": true,
+        "mergeByFields": {
+          "values": [
+            {
+              "field1": "prospect_id",
+              "field2": "prospect_id"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        3600,
+        704
+      ],
+      "id": "77864a74-b341-4beb-9f11-ac96e66b47e6",
+      "name": "Merge data"
+    },
+    {
+      "parameters": {
+        "jsCode": "function isPlainObject(v) {\n  return v !== null && typeof v === \"object\" && !Array.isArray(v);\n}\n\nreturn items.map(item => {\n  const out = {};\n\n  for (const [k, v] of Object.entries(item.json)) {\n    if (Array.isArray(v) || isPlainObject(v)) {\n      out[k] = JSON.stringify(v);\n    } else {\n      out[k] = v;\n    }\n  }\n\n  return { json: out };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4048,
+        704
+      ],
+      "id": "94340d5c-45e8-4ec2-ad2c-224eea8620b0",
+      "name": "Stringify arrays"
+    },
+    {
+      "parameters": {
+        "formTitle": "Candidate Sourcing Using Explorium",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Job Description / Country / Region / Google Category / Linkedin Category",
+              "fieldType": "textarea",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "include_related_job_titles",
+              "fieldType": "radio",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Yes"
+                  },
+                  {
+                    "option": "No"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "job_level",
+              "fieldType": "checkbox",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "junior"
+                  },
+                  {
+                    "option": "non-managerial"
+                  },
+                  {
+                    "option": "senior non-managerial"
+                  },
+                  {
+                    "option": "manager"
+                  },
+                  {
+                    "option": "senior manager"
+                  },
+                  {
+                    "option": "director"
+                  },
+                  {
+                    "option": "vice president"
+                  },
+                  {
+                    "option": "c-suite"
+                  },
+                  {
+                    "option": "president"
+                  },
+                  {
+                    "option": "owner"
+                  },
+                  {
+                    "option": "founder"
+                  },
+                  {
+                    "option": "partner"
+                  },
+                  {
+                    "option": "board member"
+                  },
+                  {
+                    "option": "advisor"
+                  },
+                  {
+                    "option": "freelancer"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "job_department",
+              "fieldType": "checkbox",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "r&d"
+                  },
+                  {
+                    "option": "engineering"
+                  },
+                  {
+                    "option": "IT"
+                  },
+                  {
+                    "option": "data"
+                  },
+                  {
+                    "option": "product"
+                  },
+                  {
+                    "option": "design"
+                  },
+                  {
+                    "option": "creative"
+                  },
+                  {
+                    "option": "sales"
+                  },
+                  {
+                    "option": "marketing"
+                  },
+                  {
+                    "option": "finance"
+                  },
+                  {
+                    "option": "human resources"
+                  },
+                  {
+                    "option": "legal"
+                  },
+                  {
+                    "option": "operations"
+                  },
+                  {
+                    "option": "logistics"
+                  },
+                  {
+                    "option": "manufacturing"
+                  },
+                  {
+                    "option": "procurement"
+                  },
+                  {
+                    "option": "customer success"
+                  },
+                  {
+                    "option": "support"
+                  },
+                  {
+                    "option": "administration"
+                  },
+                  {
+                    "option": "c-suite"
+                  },
+                  {
+                    "option": "strategy"
+                  },
+                  {
+                    "option": "partnerships"
+                  },
+                  {
+                    "option": "retail"
+                  },
+                  {
+                    "option": "real estate"
+                  },
+                  {
+                    "option": "trade"
+                  },
+                  {
+                    "option": "education"
+                  },
+                  {
+                    "option": "security"
+                  },
+                  {
+                    "option": "healthcare"
+                  },
+                  {
+                    "option": "public service"
+                  }
+                ]
+              }
+            },
+            {
+              "fieldLabel": "company_size",
+              "fieldType": "checkbox",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "1-10"
+                  },
+                  {
+                    "option": "11-50"
+                  },
+                  {
+                    "option": "51-200"
+                  },
+                  {
+                    "option": "201-500"
+                  },
+                  {
+                    "option": "501-1000"
+                  },
+                  {
+                    "option": "1001-5000"
+                  },
+                  {
+                    "option": "5001-10000"
+                  },
+                  {
+                    "option": "10001+"
+                  }
+                ]
+              }
+            },
+            {
+              "fieldLabel": "total_experience_months - minimum",
+              "fieldType": "number"
+            },
+            {
+              "fieldLabel": "total_experience_months - maximum",
+              "fieldType": "number"
+            },
+            {
+              "fieldLabel": "current_role_months - minimum",
+              "fieldType": "number"
+            },
+            {
+              "fieldLabel": "current_role_months - maximum",
+              "fieldType": "number"
+            }
+          ]
+        },
+        "options": {
+          "buttonLabel": "Submit"
+        }
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.5,
+      "position": [
+        560,
+        1056
+      ],
+      "id": "10a1dbd8-9eca-4e42-abc6-f9a8b7b3f2e9",
+      "name": "On form submission",
+      "webhookId": "00000000-0000-0000-0000-000000000000"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get data from upstream nodes by name\nconst filtersSource = $('Job description to filters').first().json;\nconst formData      = $('On form submission').first().json;\n\n// Safety checks\nif (!filtersSource || !filtersSource.output || !filtersSource.output.filters) {\n  throw new Error(\"`Job description to filters`.output.filters is missing\");\n}\n\nconst filters = filtersSource.output.filters;\n\n// Helper for range fields (min/max, ignore non-positive, ensure min <= max)\nfunction addRangeField(targetObj, fieldName, minRaw, maxRaw) {\n  const min = Number(minRaw);\n  const max = Number(maxRaw);\n\n  const minValid = Number.isFinite(min) && min > 0;\n  const maxValid = Number.isFinite(max) && max > 0;\n\n  // If both invalid / non-positive, skip\n  if (!minValid && !maxValid) return;\n\n  let gte = minValid ? min : undefined;\n  let lte = maxValid ? max : undefined;\n\n  // If both exist and min > max, swap\n  if (gte !== undefined && lte !== undefined && gte > lte) {\n    const tmp = gte;\n    gte = lte;\n    lte = tmp;\n  }\n\n  const range = {};\n  if (gte !== undefined) range.gte = gte;\n  if (lte !== undefined) range.lte = lte;\n\n  if (Object.keys(range).length > 0) {\n    targetObj[fieldName] = range;\n  }\n}\n\n// 1) include_related_job_titles\nif (formData.include_related_job_titles === 'Yes') {\n  if (!filters.job_title) {\n    filters.job_title = {};\n  }\n  filters.job_title.include_related_job_titles = true;\n}\n\n// 2) job_level\nif (formData.job_level && formData.job_level.length) {\n  filters.job_level = {\n    values: formData.job_level,\n  };\n}\n\n// 3) job_department\nif (formData.job_department && formData.job_department.length) {\n  filters.job_department = {\n    values: formData.job_department,\n  };\n}\n\n// 4) company_size\nif (formData.company_size && formData.company_size.length) {\n  filters.company_size = {\n    values: formData.company_size,\n  };\n}\n\n// 5) total_experience_months -> total_experience_months\naddRangeField(\n  filters,\n  'total_experience_months',\n  formData['total_experience_months - minimum'],\n  formData['total_experience_months - maximum'],\n);\n\n// 6) current_role_months min/max (same behavior)\naddRangeField(\n  filters,\n  'current_role_months',\n  formData['current_role_months - minimum'],\n  formData['current_role_months - maximum'],\n);\n\n// Return the full original structure (output + filters enriched)\nreturn [\n  {\n    json: filtersSource,\n  },\n];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1536,
+        1056
+      ],
+      "id": "666ba557-cd0c-4101-99e9-d13bd854c745",
+      "name": "Inject fields"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "1c893a8a-265d-437a-a1c0-4d7052324824",
+              "leftValue": "={{ $json.company_website }}",
+              "rightValue": "example-customer.com",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.3,
+      "position": [
+        1984,
+        1056
+      ],
+      "id": "ec8e0568-07eb-407a-9cb2-915ac7e8025b",
+      "name": "Filter"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": []
+        },
+        "includeOtherFields": true,
+        "include": "except",
+        "excludeFields": "job_level_array, linkedin_array, gender, age_group, job_seniority_level, job_department, job_level_array, linkedin_url_array, job_department_array",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2656,
+        704
+      ],
+      "id": "36e95f25-0a16-447f-995a-4e73b2fb4fea",
+      "name": "Remove unnecessary fields"
+    },
+    {
+      "parameters": {
+        "maxItems": 70
+      },
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        2208,
+        1056
+      ],
+      "id": "eedf92bd-18ed-4300-a4ae-8609e3a08151",
+      "name": "Limit"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Input: items[0].json has keys like\n// \"enrichmentsResponse[0].response.data[0].prospect_id\" and\n// \"enrichmentsResponse[0].response.data\"\nconst item = items[0].json;\n\n// Safety: ensure the array exists\nconst prospects = item[\"enrichmentsResponse[0].response.data\"] || [];\n\nreturn prospects.map(p => {\n  return {\n    json: {\n      prospect_id: p.prospect_id,\n      ...p.data,\n    },\n  };\n});\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3600,
+        1120
+      ],
+      "id": "4bc7a93b-93d6-49fd-a709-f773ce3b5aae",
+      "name": "Extract data"
+    },
+    {
+      "parameters": {
+        "jsCode": "return $input.all().map(item => ({\n  json: {\n    ...item.json.output,\n  },\n}));\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3376,
+        528
+      ],
+      "id": "61a01969-2c1f-4097-8d10-5919f8a35958",
+      "name": "Extract data #2"
+    },
+    {
+      "parameters": {
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "root",
+          "cachedResultName": "/ (Root folder)"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        4480,
+        704
+      ],
+      "id": "d5411079-e5ba-49d1-991e-745563f0547a",
+      "name": "Upload file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "YOUR_GOOGLEDRIVEOAUTH2API_CREDENTIAL_ID",
+          "name": "Google Drive OAuth2 API"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "Job description to filters",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "MCP Client": {
+      "ai_tool": [
+        [
+          {
+            "node": "Job description to filters",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Job description to filters",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anthropic Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Job description to filters",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [
+          {
+            "node": "Remove unnecessary fields",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Batcher",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract professional profile": {
+      "main": [
+        [
+          {
+            "node": "Extract data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enrich professional profile": {
+      "main": [
+        [
+          {
+            "node": "Extract professional profile",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Job description to filters": {
+      "main": [
+        [
+          {
+            "node": "Inject fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Candidates' scoring and evaluation1": {
+      "main": [
+        [
+          {
+            "node": "Extract data #2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sort": {
+      "main": [
+        [
+          {
+            "node": "Stringify arrays",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schema fixer": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Structured Output Parser",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch prospects": {
+      "main": [
+        [
+          {
+            "node": "Filter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Batcher": {
+      "main": [
+        [
+          {
+            "node": "Enrich professional profile",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anthropic Chat Model #2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Candidates' scoring and evaluation1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser #2": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Candidates' scoring and evaluation1",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schema fixer #2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Structured Output Parser #2",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge data": {
+      "main": [
+        [
+          {
+            "node": "Sort",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Stringify arrays": {
+      "main": [
+        [
+          {
+            "node": "Convert to File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Job description to filters",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Inject fields": {
+      "main": [
+        [
+          {
+            "node": "Fetch prospects",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter": {
+      "main": [
+        [
+          {
+            "node": "Limit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Remove unnecessary fields": {
+      "main": [
+        [
+          {
+            "node": "Candidates' scoring and evaluation1",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge data",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Limit": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract data": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract data #2": {
+      "main": [
+        [
+          {
+            "node": "Merge data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert to File": {
+      "main": [
+        [
+          {
+            "node": "Upload file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "ced2cbcf-b977-4ac1-ad55-dc31b25bf789",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "0a70652f43c1b29dd16c35b61a38fd31c8004f58bc7e723bf43262a797407c77"
+  },
+  "nodeGroups": [],
+  "id": "PORTFOLIO_DEMO_WORKFLOW_ID",
+  "tags": []
+}

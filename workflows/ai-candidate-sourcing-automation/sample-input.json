@@ -1,0 +1,11 @@
+{
+  "job_description": "Senior Backend Engineer for a fraud and payments platform. Looking for strong backend systems experience, Python or Java, cloud infrastructure, and experience with high-scale transaction systems. Hybrid role in New York.",
+  "include_related_job_titles": "Yes",
+  "job_level": ["senior non-managerial", "manager"],
+  "job_department": ["engineering", "r&d"],
+  "company_size": ["501-1000", "1001-5000"],
+  "total_experience_months_minimum": 60,
+  "total_experience_months_maximum": 180,
+  "current_role_months_minimum": 12,
+  "current_role_months_maximum": 60
+}

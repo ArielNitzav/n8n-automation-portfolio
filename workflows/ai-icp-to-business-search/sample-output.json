@@ -1,0 +1,40 @@
+{
+  "generated_filters": {
+    "country_code": {
+      "values": ["us"]
+    },
+    "company_size": {
+      "values": ["201-500", "501-1000"]
+    },
+    "linkedin_category": {
+      "values": ["software development"]
+    },
+    "company_tech_stack_tech": {
+      "values": ["Salesforce"]
+    },
+    "events": {
+      "values": ["increase_in_all_departments"],
+      "last_occurrence": 60
+    }
+  },
+  "api_response_shape": {
+    "data": [
+      {
+        "business_id": "00000000000000000000000000000000",
+        "name": "Example Software Company",
+        "domain": "example-software.com",
+        "website": "https://www.example-software.com",
+        "business_description": "Example company description.",
+        "country_name": "United States",
+        "region": "California",
+        "city_name": "San Francisco",
+        "number_of_employees_range": "201-500",
+        "yearly_revenue_range": "10M-25M",
+        "linkedin_profile": "https://www.linkedin.com/company/example-software"
+      }
+    ],
+    "total_results": 128,
+    "page": 1,
+    "total_pages": 2
+  }
+}
